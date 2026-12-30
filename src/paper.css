@@ -1,0 +1,689 @@
+.thumbnail {
+  position: relative;
+  pointer-events: none;
+  width: 100%;
+  aspect-ratio: 210/297;
+  background: white;
+  box-shadow:
+    0 3px 16px #2432611b,
+    0 0 0 1px #26386706;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.sheet {
+  position: relative;
+  width: 794px;
+  height: 1122px;
+  overflow: hidden;
+  transform-origin: top left;
+  padding: var(--gutter);
+  background: #fff;
+  color: #303746;
+  overflow-wrap: anywhere;
+  font-size: var(--paper-size);
+  line-height: var(--paper-spacing);
+  letter-spacing: 0.015em;
+  text-align: left;
+  font-weight: 400;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.sheet .profile {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+}
+.profile-main {
+  flex: 1;
+  min-width: 0;
+}
+.profile-photo {
+  width: 89px;
+  height: 110px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.paper-name {
+  font-size: 2.25em;
+  letter-spacing: 0.09em;
+  font-weight: 700;
+  color: #1c263b;
+  line-height: 1.35;
+}
+.paper-job {
+  font-size: 1.07em;
+  margin-top: 5px;
+  font-weight: 500;
+}
+.contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 19px;
+  font-size: 0.93em;
+  color: #434e5f;
+}
+.profile-main .contacts:not(:empty) {
+  margin-top: 10px;
+}
+.contacts span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+}
+.contacts svg {
+  color: var(--ink);
+  flex-shrink: 0;
+}
+.section-title {
+  font-size: var(--heading-scale);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.055em;
+}
+.classic .section-title {
+  border-bottom: 1.5px solid var(--ink);
+  padding-bottom: 4px;
+}
+.classic .section-title:before {
+  content: '';
+  width: 5px;
+  height: 1em;
+  border-radius: 1px;
+  background: var(--ink);
+}
+.item-title {
+  display: flex;
+  align-items: baseline;
+  gap: 1em;
+  line-height: 1.6;
+  color: #222c3b;
+}
+.item-title strong {
+  font-weight: 700;
+  font-size: 1.07em;
+}
+.item-title span {
+  font-weight: 500;
+}
+.item-title time {
+  margin-left: auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.94em;
+  flex-shrink: 0;
+  max-width: 40%;
+}
+.item-link {
+  color: var(--ink);
+  font-size: 0.95em;
+}
+.detail,
+.item-title strong,
+.item-title span {
+  white-space: pre-wrap;
+}
+.detail {
+  text-wrap-style: pretty;
+}
+
+/* Text-first templates share the same measured A4 flow as the editor. */
+.sheet:is(.letterpress, .chronicle, .register, .banner) {
+  color: #242424;
+  letter-spacing: normal;
+}
+:is(.letterpress, .chronicle, .register, .banner) :is(.item-title, .paper-name, .contacts) {
+  color: inherit;
+}
+:is(.letterpress, .chronicle, .register, .banner) .profile-photo {
+  border-radius: 0;
+}
+:is(.letterpress, .chronicle, .register, .banner) :is(.contacts svg, .paper-job span) {
+  display: none;
+}
+/* Reserve the same gutter for the marker on the first line and for every
+   wrapped line, including fragments that move onto a continuation page. */
+.detail.bullet {
+  position: relative;
+  padding-left: var(--point-indent);
+}
+.detail.bullet.manual {
+  text-indent: calc(-1 * var(--point-indent));
+}
+.detail.bullet.automatic::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  content: var(--point-marker);
+  color: var(--ink);
+  font-family: Arial, 'Microsoft YaHei', sans-serif;
+  font-weight: 700;
+  width: 0.56em;
+  text-align: center;
+}
+
+/* A single column with a separate line for each position. */
+.letterpress .profile-main {
+  text-align: center;
+}
+.letterpress .profile-main:has(+ .profile-photo) {
+  margin-left: 111px;
+}
+.letterpress .paper-name,
+.letterpress .section-title {
+  font-family: 'Times New Roman', 'Songti SC', SimSun, serif;
+  color: var(--ink);
+}
+.letterpress .paper-name {
+  font-size: 2.35em;
+  letter-spacing: 0.13em;
+}
+.letterpress .paper-job {
+  margin-top: 0;
+  font-size: 1em;
+}
+.letterpress .profile-main .contacts:not(:empty) {
+  margin-top: 0.35em;
+}
+.letterpress .contacts {
+  justify-content: center;
+  gap: 0.2em 0;
+  line-height: 1.3;
+}
+.letterpress .contacts span {
+  padding-inline: 0.8em;
+}
+.letterpress .contacts span + span {
+  border-left: 1px solid #777;
+}
+.letterpress .section-title {
+  border-bottom: 1px solid currentColor;
+  letter-spacing: 0.09em;
+}
+.letterpress .item-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(35%);
+  gap: 0 1em;
+  line-height: 1.42;
+}
+.letterpress .item-title :is(strong, span) {
+  grid-column: 1;
+}
+.letterpress .item-title span {
+  color: #383838;
+  font-family: Georgia, 'Kaiti SC', KaiTi, serif;
+  font-size: 1.04em;
+}
+.letterpress .item-title time {
+  grid-column: 2;
+  grid-row: 1;
+  font-family: 'Times New Roman', 'Songti SC', SimSun, serif;
+  max-width: none;
+  font-size: 1.04em;
+}
+
+/* Reserve one left column for dates, including on continuation pages. */
+.sheet.chronicle {
+  --date-width: 20%;
+  --column-gap: 1.35em;
+}
+.chronicle .profile-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(58%);
+  column-gap: 1.4em;
+  align-items: center;
+}
+.chronicle .paper-name {
+  color: var(--ink);
+  font-size: 2.45em;
+}
+.chronicle .paper-job {
+  grid-column: 1;
+  margin-top: 0;
+  font-size: 1.14em;
+  letter-spacing: 0.06em;
+}
+.chronicle .profile-main .contacts:not(:empty) {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  margin-top: 0;
+  justify-items: end;
+  gap: 0 1.2em;
+  text-align: right;
+}
+.chronicle .contacts span:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.chronicle .section-title {
+  gap: 0.85em;
+  line-height: 1.4;
+}
+.chronicle .section-title::after {
+  content: '';
+  height: 1px;
+  background: currentColor;
+  opacity: 0.46;
+  flex: 1;
+}
+.chronicle .item-title {
+  display: grid;
+  grid-template-columns: var(--date-width) minmax(0, 1fr) fit-content(36%);
+  column-gap: var(--column-gap);
+  row-gap: 0;
+}
+.chronicle .item-title strong,
+.chronicle .item-title span:first-child {
+  grid-column: 2 / -1;
+  grid-row: 1;
+}
+.chronicle .item-title strong:has(+ span) {
+  grid-column: 2;
+}
+.chronicle .item-title strong + span {
+  grid-column: 3;
+  grid-row: 1;
+  color: #45515b;
+  text-align: right;
+}
+.chronicle .item-title time {
+  grid-column: 1;
+  grid-row: 1;
+  text-align: left;
+  margin: 0;
+  max-width: none;
+  font-size: 0.91em;
+  color: var(--ink);
+}
+.chronicle .block:has(> :is(.detail, .item-link)) {
+  padding-left: calc(var(--date-width) + var(--column-gap));
+}
+
+/* Marginal headings sit on the same baseline as the first line of each section. */
+.sheet.register {
+  --index-width: calc(var(--heading-scale) * 5.6);
+}
+.register .profile {
+  padding-bottom: 1em;
+  border-bottom: 2px solid var(--ink);
+}
+.register .profile-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.3em;
+}
+.register .paper-name {
+  font:
+    700 2.35em/1.25 Georgia,
+    'Songti SC',
+    SimSun,
+    serif;
+  letter-spacing: 0.1em;
+}
+.register .paper-job {
+  margin-top: 0;
+  font-size: 1.12em;
+  color: var(--ink);
+}
+.register .contacts {
+  width: 100%;
+  gap: 0.2em 1.5em;
+}
+.register .block:has(> :is(.item-title, .item-link, .detail)) {
+  display: grid;
+  grid-template-columns: var(--index-width) minmax(0, 1fr);
+  align-items: start;
+}
+.register .block > :is(.item-title, .item-link, .detail) {
+  grid-column: 2;
+}
+.register .section-title {
+  font-family: Georgia, 'Songti SC', SimSun, serif;
+  letter-spacing: 0.07em;
+  line-height: 1.32;
+}
+.register .block {
+  position: relative;
+}
+.register .block:not(:has(> .profile)) + .block:has(> .section-title)::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--section-gap) * 0.5) 0 auto;
+  border-top: 1px solid #cbc7c2;
+}
+.register .item-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(36%);
+  gap: 0 1em;
+  line-height: 1.55;
+}
+.register .item-title :is(strong, span) {
+  grid-column: 1;
+}
+.register .item-title span {
+  color: #554f4b;
+  font-weight: 400;
+}
+.register .item-title time {
+  grid-area: 1 / 2;
+  max-width: none;
+  font-family: 'Times New Roman', 'Songti SC', SimSun, serif;
+  color: #373332;
+  font-size: 1.02em;
+}
+
+/* Independent flows keep short reference sections beside longer experience. */
+.banner .paper-columns {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  gap: 5.8%;
+  align-items: start;
+  position: relative;
+}
+.banner .paper-columns::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 32.9%;
+  border-left: 1px solid color-mix(in srgb, var(--ink) 24%, white);
+}
+.banner .full-column {
+  grid-column: 1 / -1;
+}
+.banner .profile {
+  align-items: start;
+}
+.banner .side-column .profile {
+  flex-direction: column-reverse;
+  gap: 0.85em;
+}
+.banner .side-column .profile-main {
+  width: 100%;
+}
+.banner .paper-name {
+  letter-spacing: 0.055em;
+  font-size: 2.1em;
+}
+.banner .paper-job {
+  margin-top: 0.1em;
+  font-size: 1.05em;
+  color: var(--ink);
+}
+.banner .side-column .contacts {
+  display: grid;
+  gap: 0.1em;
+  margin-top: 1em;
+}
+.banner .section-title {
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 0.22em;
+}
+.banner .side-column .section-title {
+  border-bottom-color: color-mix(in srgb, var(--ink) 40%, white);
+}
+.banner .item-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(43%);
+  gap: 0.05em 0.6em;
+  line-height: 1.5;
+}
+.banner .item-title strong {
+  grid-column: 1/-1;
+}
+.banner .item-title span {
+  font-weight: 500;
+  color: var(--ink);
+}
+.banner .item-title time {
+  grid-column: 2;
+  max-width: none;
+  color: #4e5b5a;
+  font-size: 0.92em;
+}
+.banner .side-column .item-title {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.22em;
+}
+.banner .side-column .item-title time {
+  text-align: left;
+  margin-left: 0;
+}
+.banner .side-column {
+  --point-indent: 0.86em;
+}
+.modern .profile-main {
+  text-align: center;
+}
+.modern .contacts {
+  justify-content: center;
+}
+.modern .paper-name,
+.modern .contacts svg {
+  color: var(--ink);
+}
+.modern .section-title:after {
+  content: '';
+  height: 1.5px;
+  background: var(--ink);
+  flex: 1;
+  opacity: 0.64;
+}
+.modern .profile-photo {
+  border-radius: 50%;
+  height: 96px;
+  width: 96px;
+}
+.elegant .profile {
+  flex-direction: row-reverse;
+}
+.elegant .paper-name,
+.elegant .section-title {
+  font-family: Georgia, 'Songti SC', SimSun, serif;
+  color: var(--ink);
+}
+.timeline .profile {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 0.8em;
+}
+.timeline .paper-name,
+.timeline .item-title time {
+  color: var(--ink);
+}
+.timeline .block:has(> .section-title, .item-title, .item-link, .detail) {
+  padding-left: 1.55em;
+  position: relative;
+}
+.timeline .block:has(> .section-title, .item-title, .item-link, .detail)::before {
+  content: '';
+  position: absolute;
+  left: 0.4em;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: color-mix(in srgb, var(--ink) 27%, white);
+}
+.timeline .block:has(> .section-title)::after {
+  content: '';
+  position: absolute;
+  left: calc(0.4em + 1px);
+  bottom: calc(var(--heading-scale) * 0.75);
+  transform: translate(-50%, 50%);
+  width: 0.68em;
+  height: 0.68em;
+  background: var(--ink);
+  border-radius: 50%;
+  outline: 3px solid white;
+}
+.timeline .item-title time {
+  order: -1;
+  margin: 0;
+  width: 9.6em;
+  max-width: 30%;
+  text-align: left;
+}
+.academic .profile-main {
+  text-align: center;
+}
+.academic .profile {
+  border-bottom: 3px double var(--ink);
+  padding-bottom: 1em;
+}
+.academic .contacts {
+  justify-content: center;
+}
+.academic .contacts svg {
+  display: none;
+}
+.academic .contacts span + span:before {
+  content: '·';
+  margin-left: -0.8em;
+  margin-right: 0.2em;
+}
+.academic .section-title,
+.academic .paper-name {
+  font-family: Georgia, 'Songti SC', SimSun, serif;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+  justify-content: center;
+}
+.academic .section-title::before,
+.academic .section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+}
+.elegant .section-title {
+  background: color-mix(in srgb, var(--ink) 10%, white);
+  padding: 4px 11px;
+  border-left: 5px solid var(--ink);
+}
+.skeleton > div,
+.skeleton b,
+.skeleton p {
+  display: block;
+  height: 14px;
+  background: #e4e8ef;
+  border-radius: 5px;
+  margin-bottom: 18px;
+}
+.skeleton > div:first-child {
+  background: var(--ink);
+  opacity: 0.45;
+  width: 25%;
+  height: 32px;
+}
+.skeleton > div:nth-child(2) {
+  width: 70%;
+}
+.skeleton section {
+  margin-top: 44px;
+}
+.skeleton b {
+  height: 21px;
+  width: 21%;
+  background: var(--ink);
+  opacity: 0.38;
+}
+.skeleton p:last-child {
+  width: 60%;
+}
+.empty-paper .skeleton {
+  opacity: 0.25;
+}
+.empty-paper span {
+  position: absolute;
+  top: 36%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 19px;
+  color: #677184;
+  background: white;
+  box-shadow: 0 0 28px 30px white;
+  white-space: nowrap;
+}
+.pages {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.page-frame {
+  margin: 0 auto;
+  flex: none;
+  background: #fff;
+  box-shadow:
+    0 2px 12px #182b4e13,
+    0 0 0 1px #31466708;
+}
+.measure {
+  visibility: hidden;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+@page {
+  size: A4;
+  margin: 0;
+}
+@media print {
+  html,
+  body,
+  #root,
+  .workspace,
+  .editor-body,
+  .preview-pane,
+  .paper-scroll,
+  .pages {
+    position: static !important;
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
+    width: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: white !important;
+  }
+  .workspace > header,
+  .editor-body > aside,
+  .editor-body > .form-pane,
+  .preview-tools,
+  .measure,
+  .overlay,
+  .toast,
+  .error-bar,
+  .empty-paper,
+  .mobile-only {
+    display: none !important;
+  }
+  .page-frame {
+    width: 210mm !important;
+    height: 296.8mm !important;
+    overflow: hidden;
+    box-shadow: none;
+    margin: 0;
+    break-after: page;
+    break-inside: avoid;
+  }
+  .page-frame:last-child {
+    break-after: auto;
+  }
+  .sheet {
+    transform: none !important;
+  }
+}

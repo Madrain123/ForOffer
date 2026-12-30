@@ -1,0 +1,126 @@
+.month-trigger {
+  padding: 9px 12px;
+  background: white;
+  border: 1px solid #dae0ea;
+  border-radius: 8px;
+  justify-content: space-between;
+  text-align: left;
+  color: var(--ink);
+  font-weight: 400;
+  min-width: 0;
+}
+.month-trigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.month-placeholder {
+  color: #808ba1;
+}
+.month-trigger svg {
+  color: #8290a9;
+}
+.month-trigger:hover,
+.month-trigger:focus-visible,
+.month-field:has(:popover-open) .month-trigger {
+  outline: none;
+  border-color: #8492fc;
+  box-shadow: 0 0 0 3px #edf0ff;
+}
+.month-trigger:hover svg,
+.month-field:has(:popover-open) .month-trigger svg {
+  color: var(--blue);
+}
+.month-popup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 12px;
+  width: min(280px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  background: white;
+  border: 1px solid var(--hair);
+  border-radius: 13px;
+  color: #354059;
+  box-shadow:
+    0 10px 30px #222f571c,
+    0 2px 8px #222f570d;
+  font-size: 14px;
+  font-weight: 400;
+  overscroll-behavior: contain;
+}
+.month-popup:empty {
+  visibility: hidden;
+}
+.month-year,
+.month-shortcuts {
+  display: flex;
+  align-items: center;
+}
+.month-year {
+  justify-content: space-between;
+}
+.month-popup button {
+  height: 34px;
+  min-width: 34px;
+  border-radius: 7px;
+}
+.month-field .month-year select {
+  width: auto;
+  font-weight: 600;
+  text-align: center;
+  padding: 4px 8px;
+  font-size: 15px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.month-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+.month-popup button:enabled:hover,
+.month-year select:hover {
+  color: var(--blue);
+  background: var(--tint);
+}
+.month-options button[aria-current='date'] {
+  color: var(--blue);
+  box-shadow: inset 0 0 0 1px #c5ccfc;
+}
+.month-options button[aria-pressed='true'],
+.month-shortcuts button[aria-pressed='true'],
+.month-popup button[aria-pressed='true']:hover {
+  color: white;
+  background: var(--blue);
+  box-shadow: none;
+}
+.month-shortcuts {
+  gap: 4px;
+  padding-top: 8px;
+  margin-bottom: -4px;
+  border-top: 1px solid var(--hair);
+  color: var(--blue);
+}
+.month-shortcuts button {
+  padding-inline: 10px;
+  font-size: 13px;
+}
+.month-shortcuts button:first-child {
+  margin-right: auto;
+  color: #67748d;
+}
+.pdf-fields .month-trigger {
+  padding: 8px 9px;
+  font-size: 13px;
+}
+@media (max-width: 430px) {
+  .month-trigger {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+  .month-options button {
+    height: 38px;
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "foroffer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "本地运行的中文简历管理工具，支持模块化编辑、资料复用、版本对比和 A4 排版。",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node server/start.ts",
+    "dev:server": "node server/start.ts --api",
+    "dev:web": "node server/start.ts --web",
+    "build": "tsc --noEmit && vite build",
+    "preview": "node server/start.ts --preview",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/management-browser.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "format": "prettier --write src server tests scripts index.html",
+    "format:check": "prettier --check src server tests scripts index.html"
+  },
+  "dependencies": {
+    "@tesseract.js-data/chi_sim": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "lucide-react": "0.544.0",
+    "pdfjs-dist": "^5.7.284",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "tesseract.js": "^6.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.6.2",
+    "typescript": "5.9.3",
+    "vite": "6.4.6"
+  }
+}

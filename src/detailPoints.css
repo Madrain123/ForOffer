@@ -1,0 +1,76 @@
+.point-list {
+  min-width: 0;
+}
+.point-heading,
+.point-actions {
+  display: flex;
+  align-items: center;
+}
+.point-heading > span,
+.point-actions > span {
+  margin-right: auto;
+}
+.point-add {
+  color: var(--blue);
+  font-size: 13px;
+  gap: 3px;
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin: -4px -5px -4px 0;
+}
+.point-add:hover {
+  background: var(--tint);
+}
+.point-row {
+  border-radius: 8px;
+  background: white;
+  border: 1px solid #dae0ea;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.point-row:focus-within {
+  border-color: #8492fc;
+  box-shadow: 0 0 0 3px #edf0ff;
+}
+.point-row + .point-row {
+  margin-top: 3px;
+}
+.point-actions {
+  padding: 4px 6px 0 12px;
+  font-size: 12px;
+  color: #65728a;
+}
+.point-actions .icon {
+  width: 28px;
+  height: 28px;
+}
+.point-actions .icon svg {
+  width: 15px;
+  height: 15px;
+}
+.field.point-list .point-row textarea {
+  display: block;
+  min-height: 4.9em;
+  max-height: 13em;
+  field-sizing: content;
+  line-height: 1.65;
+  border: 0;
+  box-shadow: none;
+  resize: vertical;
+  padding: 10px 12px;
+  scroll-margin-block: 44px 20px;
+}
+.field.point-list .point-actions + textarea {
+  min-height: 3.9em;
+  padding-top: 3px;
+}
+.material-form .point-row textarea {
+  scroll-margin-bottom: 85px;
+}
+@media (max-width: 590px) {
+  .point-actions .icon {
+    width: 34px;
+    height: 32px;
+  }
+}

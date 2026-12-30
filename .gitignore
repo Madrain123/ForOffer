@@ -1,0 +1,41 @@
+# Dependencies, builds and checks
+node_modules/
+dist/
+.test-output/
+coverage/
+*.log
+*.tsbuildinfo
+
+# Local resumes, photos, database sidecars and exports
+data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+exports/
+backups/
+*.pdf
+# A resume backup can have any name. Track only project JSON in the root.
+/*.json
+!/.prettierrc.json
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+.npmrc
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
