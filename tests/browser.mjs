@@ -229,7 +229,10 @@ try {
   await home()
   await home()
   await role('简历模板', 'link').click()
-  assert.equal(await $('.gallery .resume-card').count(), templateKeys.length)
+  // The hash change can finish before React renders the gallery. count() reads immediately.
+  const galleryCards = $('.gallery .resume-card')
+  await galleryCards.nth(templateKeys.length - 1).waitFor({ state: 'visible' })
+  assert.equal(await galleryCards.count(), templateKeys.length)
   assert.deepEqual((await $('.gallery h3').allTextContents()).slice(0, 3), [
     '经典专业',
     '侧栏索引',
