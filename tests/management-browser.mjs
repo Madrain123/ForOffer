@@ -80,7 +80,8 @@ try {
   await snap('history-mobile')
   await click('恢复此版本')
   await click('确认恢复')
-  await $('dialog').waitFor({ state: 'detached' })
+  // 恢复请求完成前，版本历史和确认弹窗可能同时存在。
+  await page.waitForFunction(() => !document.querySelector('dialog'))
   assert.equal(await field('姓名').inputValue(), '陈嘉宁')
   await field('所在城市').fill('深圳')
   await saved()
