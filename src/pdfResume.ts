@@ -134,30 +134,64 @@ function heading(text: string) {
 }
 
 export type Fragment = { text: string; x: number; y: number; w: number; h: number }
-function lines(items: Fragment[]) {
+
+// Noto Sans CJK shares glyphs between radicals and Han characters. These
+// pairs cover glyphs whose simplified Chinese forms NFKC doesn't recover.
+const radicalForms = new Map(
+  [
+    '⺂乛 ⺃乚 ⺅亻 ⺉刂 ⺋㔾 ⺏尣 ⺐尢 ⺒巳 ⺓幺 ⺔彑 ⺕彐 ⺖忄 ⺘扌 ⺙攵 ⺛旡 ⺞歺 ⺠民 ⺡氵 ⺣灬 ⺤爫',
+    '⺦丬 ⺨犭 ⺭礻 ⺯糹 ⺰纟 ⺱罓 ⺳㓁 ⺹耂 ⺺肀 ⺾艹 ⻂衤 ⻅见 ⻆角 ⻈讠 ⻉贝 ⻋车 ⻌辶 ⻐钅 ⻑長 ⻒镸',
+    '⻓长 ⻔门 ⻖阝 ⻘青 ⻙韦 ⻚页 ⻛风 ⻜飞 ⻝食 ⻟飠 ⻠饣 ⻢马 ⻣骨 ⻤鬼 ⻥鱼 ⻦鸟 ⻧卤 ⻨麦 ⻩黄 ⻪黾',
+    '⻫斉 ⻬齐 ⻮齿 ⻯竜 ⻰龙 ⻱龜 ⻲亀 ⼾户',
+  ]
+    .join(' ')
+    .split(' ')
+    .map(([radical, han]) => [radical, han]),
+)
+
+function normalizeRadicals(text: string) {
+  // Preserve non-radical content such as numbered points (①) and units (㎞).
+  return text.replace(/\p{Radical}/gu, (char) => radicalForms.get(char) ?? char.normalize('NFKC'))
+}
+
+// PDF.js can return "⼯" and "作经历" as separate fragments. Reassemble
+// adjacent text before looking for headings, but keep the column gutter.
+function pageRows(items: Fragment[]) {
   const rows: Fragment[][] = []
-  for (const fragment of items.sort((a, b) => a.y - b.y || a.x - b.x)) {
+  for (const fragment of [...items].sort((a, b) => a.y - b.y || a.x - b.x)) {
     const last = rows.at(-1)
     if (last && Math.abs(last[0].y - fragment.y) <= Math.max(2, Math.min(last[0].h, fragment.h) * 0.42))
       last.push(fragment)
     else rows.push([fragment])
   }
-  const rightEdge = items.reduce((max, item) => Math.max(max, item.x + item.w), 0)
+  return rows.map((row) => {
+    row.sort((a, b) => a.x - b.x)
+    const runs: Fragment[] = []
+    for (const [i, part] of row.entries()) {
+      const prev = row[i - 1]
+      const gap = prev ? part.x - prev.x - prev.w : Infinity
+      const run = runs.at(-1)
+      const text = normalizeRadicals(part.text)
+      if (!run || gap > part.h * 0.65) runs.push({ ...part, text })
+      else {
+        if (gap > part.h * 0.14 || /^[•·▪–*-]$/.test(prev.text)) run.text += ' '
+        run.text += text
+        run.w = part.x + part.w - run.x
+      }
+    }
+    return runs
+  })
+}
+
+function lines(rows: Fragment[][]) {
+  const rightEdge = rows.flat().reduce((max, item) => Math.max(max, item.x + item.w), 0)
   const result: string[] = []
   let previous: { text: string; left: number; y: number; h: number; right: number } | undefined
   for (const row of rows) {
-    row.sort((a, b) => a.x - b.x)
-    let value = ''
-    for (const [i, part] of row.entries()) {
-      const prev = row[i - 1]
-      if (prev) {
-        const gap = part.x - prev.x - prev.w
-        if (gap > part.h * 0.65) value += '\t'
-        else if (gap > part.h * 0.14 || /^[•·▪–*-]$/.test(prev.text)) value += ' '
-      }
-      value += part.text
-    }
-    const text = value.trim()
+    const text = row
+      .map((part) => part.text)
+      .join('\t')
+      .trim()
     const { x, y, h } = row[0]
     const last = row[row.length - 1]
     // A printed point can wrap onto several visually aligned lines. Only
@@ -193,7 +227,9 @@ function lines(items: Fragment[]) {
 
 // A real second column has section headings of its own and a clear gutter.
 // A left margin containing only dates or section names stays part of each line.
-export function pageText(parts: Fragment[], width: number) {
+export function pageText(fragments: Fragment[], width: number) {
+  const rows = pageRows(fragments)
+  const parts = rows.flat()
   const labels = parts.filter((p) => heading(p.text))
   const split = labels.find(
     (r) =>
@@ -203,15 +239,17 @@ export function pageText(parts: Fragment[], width: number) {
       parts.filter((p) => p.x < r.x - 6 && p.x + p.w > r.x - 2).length <= 1,
   )
   if (split) {
-    const left = parts.filter((p) => p.x < split.x - 6)
-    const right = parts.filter((p) => p.x >= split.x - 6)
-    const columns = [lines(left), lines(right)]
-    if (left.length > 3 && right.length > 3) {
+    const boundary = split.x - 6
+    const leftCount = fragments.filter((p) => p.x < boundary).length
+    if (leftCount > 3 && fragments.length - leftCount > 3) {
+      const column = (include: (part: Fragment) => boolean) =>
+        lines(rows.map((row) => row.filter(include)).filter((row) => row.length))
+      const columns = [column((p) => p.x < boundary), column((p) => p.x >= boundary)]
       if (heading(columns[0][0]) && !heading(columns[1][0])) columns.reverse()
       return columns.flat().join('\n')
     }
   }
-  return lines(parts).join('\n')
+  return lines(rows).join('\n')
 }
 
 const email = /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/
@@ -489,7 +527,7 @@ export function parseResumeText(text: string, title: string): Resume {
   const header: string[] = []
   const blocks = new Map<Kind, string[]>()
   let current: Kind | undefined
-  for (const value of text.replace(/\r\n?/g, '\n').split('\n')) {
+  for (const value of normalizeRadicals(text).split(/\r\n?|\n/)) {
     const line = value.trim()
     if (!line || /^(?:第\s*\d+\s*页(?:\s*共\s*\d+\s*页)?|page \d+(?: of \d+)?|\d+\s*\/\s*\d+)$/i.test(line))
       continue

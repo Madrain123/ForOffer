@@ -159,6 +159,68 @@ test('PDF line layout handles a side column, dates beside roles and spaced title
   assert.equal(work[0].data.start, '2024.08')
 })
 
+test('PDF columns are detected from fragmented Noto CJK headings before merging lines', () => {
+  const left = [
+    '陈嘉宁',
+    '前端开发⼯程师',
+    '教育背景',
+    '浙江⼯业⼤学',
+    '软件⼯程 · 本科',
+    '2019.09 – 2023.06',
+  ]
+  const parts = [
+    ...left.map((text, i) => ({ text, x: 39, y: 20 * i, w: 145, h: 12 })),
+    { text: '⼯', x: 224, y: 0, w: 15, h: 15 },
+    { text: '作经历', x: 241, y: 0, w: 49, h: 15 },
+    { text: '宁波⽲川软件有限公司', x: 224, y: 20, w: 120, h: 12 },
+    { text: '前端开发⼯程师', x: 224, y: 40, w: 84, h: 12 },
+    { text: '2023.07 – ⾄今', x: 480, y: 40, w: 75, h: 12 },
+    { text: '项', x: 224, y: 60, w: 15, h: 15 },
+    { text: '⽬', x: 241, y: 60, w: 15, h: 15 },
+    { text: '经历', x: 258, y: 60, w: 32, h: 15 },
+    { text: '⻔店离线盘点⼯具', x: 224, y: 80, w: 100, h: 12 },
+    { text: '▪ 优化⽤⼾的⻋辆管理⻚⾯。', x: 224, y: 100, w: 150, h: 12 },
+  ]
+  const text = pageText(parts, 595)
+  assert.match(text, /2019\.09 – 2023\.06\n工作经历\n宁波禾川软件有限公司/)
+  const doc = checkResume(parseResumeText(text, '双栏简历'))
+  assert.equal(doc.info.job, '前端开发工程师')
+  assert.deepEqual(
+    doc.sections.map((s) => [s.kind, s.items.length]),
+    [
+      ['education', 1],
+      ['work', 1],
+      ['project', 1],
+    ],
+  )
+  assert.equal(doc.sections[0].items[0].data.school, '浙江工业大学')
+  assert.equal(doc.sections[1].items[0].data.company, '宁波禾川软件有限公司')
+  assert.equal(doc.sections[1].items[0].data.end, '至今')
+  assert.equal(doc.sections[2].items[0].data.project, '门店离线盘点工具')
+  assert.equal(doc.sections[2].items[0].data.detail, '优化用户的车辆管理页面。')
+})
+
+test('reparsing PDF text normalizes CJK radicals without changing numbering or units', () => {
+  const doc = parseResumeText('⽅宁\n⼯作经历\n⽲川公司\n① 优化⼯具的响应耗时⾄ 10 µs，覆盖 2 ㎞。', '原文')
+  assert.equal(doc.info.name, '方宁')
+  assert.equal(doc.sections[0].items[0].data.company, '禾川公司')
+  assert.equal(doc.sections[0].items[0].data.detail, '① 优化工具的响应耗时至 10 µs，覆盖 2 ㎞。')
+})
+
+test('short PDF columns keep their reading order when adjacent fragments form a single line', () => {
+  const parts = [
+    ['林晓', 30, 0, 24],
+    ['教育背景', 30, 20, 48],
+    ['南山', 30, 40, 24],
+    ['大学', 54, 40, 24],
+    ['工作经历', 220, 0, 48],
+    ['甲公司', 220, 20, 36],
+    ['前端开发', 220, 40, 48],
+    ['2024.07 – 至今', 380, 40, 80],
+  ].map(([text, x, y, w]) => ({ text, x, y, w, h: 12 }))
+  assert.equal(pageText(parts, 595), '林晓\n教育背景\n南山大学\n工作经历\n甲公司\n前端开发\t2024.07 – 至今')
+})
+
 test('PDF points retain wrapped lines without swallowing the next bullet or heading', () => {
   const parts = [
     ['项目经历', 0, 48],
